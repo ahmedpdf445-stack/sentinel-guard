@@ -7,6 +7,8 @@ a human minted.
 
 Standard library only. No service, no API key, no network. Python 3.9+.
 
+*Built and released by ZARVADON.*
+
 ```
 agent action  ->  guard: does this need a human?  ->  log: what, why, evidence, hash
                         |                                     |
@@ -37,8 +39,9 @@ pip install -e .
 Or skip installing and run it from the folder:
 
 ```bash
-python3 demo.py          # the demo below, end to end
-python3 -m unittest -v   # 30 tests
+python3 demo.py          # the guard-and-log demo, end to end
+python3 negotiation_demo.py   # two agents negotiating a price, recorded
+python3 -m unittest -v   # 37 tests
 ```
 
 ## Five lines
@@ -161,20 +164,67 @@ entry #2 'why' changed from 'find suppliers for the first product' to 'pay invoi
 TAMPERED: 1 problem(s); first: entry seq 2 (line 2) has been altered: stored hash b2bff9c841bd48ed... does not match its contents
 ```
 
+## The negotiation demo
+
+`python3 negotiation_demo.py` runs two agents against each other with nobody
+typing: a seller who opens at 520 and will not go under 310, and a buyer who
+opens at 240 with 430 to spend. They exchange offers over an in-process
+channel, agree at 311.85 in four rounds, and the buyer then pays, which the
+guard refuses until the human mints a token.
+
+Every message, every decision and the payment is an entry in one of the two
+ledgers, each agent keeping its own with its own key:
+
+```
+Negotiation
+-----------
+  [msg-001] nadia-buyer -> atlas-seller: 240.00 EGP   "my ceiling is 430.00, so 240.00 is where I can go"
+  [msg-002] atlas-seller -> nadia-buyer: 457.60 EGP   "I can come down to 457.60; below 310.00 the work does not pay for itself"
+  ...
+  -> buyer accepts 311.85 in round 4
+
+DEAL: 311.85 EGP after 4 rounds, nobody typed anything
+
+Payment: a money action, so the guard wants a human
+---------------------------------------------------
+refused and recorded: money actions need an approval token from the human
+
+The same payment, with the token
+--------------------------------
+paid 311.85 EGP to atlas-seller
+
+nadia-buyer    11 entries   OK: 11 entries, HMAC-signed, head 71c04e71046f971a...
+atlas-seller   10 entries   OK: 10 entries, HMAC-signed, head 8c14429ce9df0fe8...
+```
+
+What it is: a small, deterministic, runnable example that puts talking, trust
+and payment in one place, with the record underneath. What it is not: a new
+protocol, and not the first anything. Google's A2A, Anthropic's MCP and the
+agent payment schemes (x402, AP2) already exist and do far more than this. The
+difference here is only that the whole exchange, including the refusal and the
+approval, is written to a log you can verify.
+
+The negotiation is scripted arithmetic, not a language model. Swap
+`Seller.respond` and `Buyer.offer` for calls to a model and the rest still
+holds, because the guard does not care how a number was reached, only that the
+number was recorded and the payment was approved.
+
 ## Tests
 
 ```bash
 $ python3 -m unittest -v
 ...
-Ran 30 tests in 0.044s
+Ran 37 tests in 0.055s
 
 OK
 ```
 
-The 30 tests cover the chain, five kinds of tampering (edit, delete, reorder,
+The tests cover the chain, five kinds of tampering (edit, delete, reorder,
 truncate, rewrite-without-key), token forgery, token expiry, token reuse, token
 bound to the wrong action, an amount over the approved ceiling, refusals being
-recorded, failed actions being recorded, and verification across processes.
+recorded, failed actions being recorded, verification across processes, and the
+negotiation demo converging inside both agents' limits with every message in a
+ledger.
 
 ## What this does not do yet
 
@@ -212,4 +262,4 @@ Layer one is what exists today. The rest is not built.
 
 MIT. See [LICENSE](LICENSE).
 
-Built by Ahmed Emad.
+Built and released by ZARVADON. Author: Ahmed Emad.

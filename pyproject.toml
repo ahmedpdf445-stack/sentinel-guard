@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-guard"
+version = "0.1.0"
+description = "The guard and the log for AI agents: an append-only, tamper-evident action ledger, and human approval tokens for money and outbound actions."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed Emad" }]
+keywords = ["agents", "audit", "audit-log", "hash-chain", "approval", "safety"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ahmedpdf445-stack/sentinel-guard"
+
+[project.scripts]
+sentinel = "sentinel_guard:main"
+
+[tool.setuptools]
+py-modules = ["sentinel_guard"]

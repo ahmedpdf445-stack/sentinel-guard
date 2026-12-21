@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# never commit a real ledger or a real key
+*.key
+sentinel.log
+sentinel.log.head
+agent.log
+agent.log.head
+audit-*.json
