@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sentinel-guard"
+name = "sentinel-guard-zarvadon"
 version = "0.1.0"
 description = "The guard and the log for AI agents: an append-only, tamper-evident action ledger, and human approval tokens for money and outbound actions."
 readme = "README.md"
